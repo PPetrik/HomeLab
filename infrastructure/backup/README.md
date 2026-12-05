@@ -1,0 +1,51 @@
+# Stage 0 — Backup and recovery foundation
+
+## Objective
+Prepare a recoverable baseline before installing experimental observability and runtime security agents. Distinguish observed results from planned procedures.
+
+## Environment
+- Intel N100, Ubuntu Server 24.04 LTS, approximately 12 GB RAM.
+- 477 GiB local SSD, ext4 on LVM, no free LVM extents.
+- Separate iSCSI volume for NVR recordings.
+- MikroTik hAP be³ Media, ARM64, RouterOS 7.24.7 LTS.
+- Independent USB ext4 storage for backup and router applications, approximately 116 GiB total / 106 GiB free at inventory.
+
+## Design and deployment
+Use Restic for encrypted, deduplicated incremental backups and rest-server on the router. Use RouterOS Apps with internal networking and confirm the application disk and persistent volume are on the intended USB device. Apply [rest-server.yaml](rest-server.yaml). Do not reformat existing storage. Provision a backend certificate and key in the persistent data directory and create a dedicated user interactively with the image's create_user helper. Use separate HTTP and repository encryption credentials. Keep an independent recovery kit.
+
+Use private DNS (e.g. backup.example.test) and Nginx Proxy Manager with a trusted front-end certificate. Upstream scheme HTTPS, port 8000. Disable caching and configure:
+```nginx
+client_max_body_size 0;
+proxy_request_buffering off;
+proxy_buffering off;
+proxy_read_timeout 300s;
+proxy_send_timeout 300s;
+```
+Before using credentials through the proxy, configure upstream TLS verification with a trusted backend certificate and matching DNS SAN (proxy_ssl_verify, proxy_ssl_trusted_certificate, proxy_ssl_server_name and proxy_ssl_name). Keep direct access with the backend certificate as a recovery route independent of NPM. Do not expose the backup API publicly.
+
+## Backup scope
+Exclude /srv/media, /mnt (NVR archive), pseudo-filesystems, swap, disposable caches and reproducible image layers. Include application configurations, persistent volumes, deployment definitions and system recovery metadata. Use application-consistent database backups or briefly stop affected services before copying their data. Raw live database copies are not sufficient. A full disk image is a separate recovery option requiring adequately sized media.
+
+Grafana currently uses its container writable layer. Planned migration: stop Grafana, preserve ownership while copying the entire /var/lib/grafana directory, recreate with the exact same image and a local bind mount, retain the stopped original for rollback and validate dashboards, data sources and /api/health.
+
+## Evidence log (2026-12-05 UTC)
+| Check | Result |
+|---|---|
+| Storage inventory | Observed |
+| Router backup container | Running, reported |
+| Direct HTTPS with explicit certificate trust | HTTP 401 observed |
+| HTTPS through reverse proxy | HTTP 401 observed |
+| Upstream certificate verification | Pending |
+| Grafana persistence migration | Pending |
+| Repository authentication and initialization | Pending |
+| First backup, integrity check and isolated test restore | Pending |
+| Full recovery | Not yet verified |
+
+HTTP 401 confirms reachability and expected unauthenticated behavior, not successful backup or recovery. Record versions, timestamps, sanitized outputs, exit codes and test-restore checksums as checks complete. Never publish credentials, private keys, raw inventories or household data.
+
+## References
+- [RouterOS Apps](https://help.mikrotik.com/docs/spaces/ROS/pages/343244823/Apps)
+- [rest-server](https://github.com/restic/rest-server)
+- [Restic repository setup](https://restic.readthedocs.io/en/v0.18.0/030_preparing_a_new_repo.html)
+- [Grafana backup](https://grafana.com/docs/grafana/latest/administration/back-up-grafana/)
+- [Grafana Docker installation](https://grafana.com/docs/grafana/latest/setup-grafana/installation/docker/)
