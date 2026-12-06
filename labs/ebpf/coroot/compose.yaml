@@ -7,7 +7,7 @@ services:
     restart: "no"
     user: root
     ports:
-      - "127.0.0.1:18080:8080"
+      - "${COROOT_BIND_IP:-127.0.0.1}:18080:8080"
     volumes:
       - coroot_data:/data
     command:
