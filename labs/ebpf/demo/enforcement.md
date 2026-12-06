@@ -25,4 +25,17 @@ Create a fresh owner-only directory (stop if it already exists), copy `/usr/bin/
 
 Both baseline and monitor-mode reads returned exit code 0. Policy list initially showed mode `monitor`, NPOST=0, NENFORCE=0, NMONITOR=0. After the two synthetic reads, NPOST=1, NENFORCE=0, NMONITOR=1. One event at 21:13:13 UTC matched the dedicated reader and protected file, with function `__x64_sys_openat`, policy `homelab-test-file-open`, action `KPROBE_ACTION_OVERRIDE`; neither the control read nor the earlier unrelated reader produced a policy event. Action describes the policy, not proof of execution; NENFORCE=0 and successful read establish monitor semantics. Re-adding the existing policy returned a duplicate-key error, as expected. Operator deleted the policy successfully. No private identifiers or raw events published.
 
-Status: monitor verified; enforcement and rollback result pending.
+## Enforce and rollback (2026-12-06)
+
+At 21:22:16 UTC the reloaded policy was enabled in enforce mode. The control read returned 0; the protected read returned 1 with Permission denied. Policy counters NPOST=1, NENFORCE=1, NMONITOR=0. The operator then deleted the policy, confirmed the policy list empty, and repeated the protected read successfully (exit 0).
+
+| Phase | Control exit | Protected exit | Enforcement counter |
+|---|---:|---:|---:|
+| Baseline | 0 | 0 | not loaded |
+| Monitor | 0 | 0 | 0 |
+| Enforce | 0 | 1 | 1 |
+| Rollback | not repeated | 0 | policy absent |
+
+The policy is scoped to one synthetic executable and one exact file-open operation; it is not comprehensive filesystem protection. The intervention is a return-value override at the kernel system-call hook. The result demonstrates selective runtime enforcement and reversibility, not prevention of an actual vulnerability or security incident.
+
+Status: monitor, enforce and rollback verified by operator.
