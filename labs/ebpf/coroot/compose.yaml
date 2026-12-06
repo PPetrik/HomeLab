@@ -1,0 +1,112 @@
+# Adapted from Coroot's official Docker Compose deployment.
+# A separate project/TSDB avoids altering existing monitoring.
+name: coroot-lab
+services:
+  coroot:
+    image: ghcr.io/coroot/coroot:1.29.4
+    restart: "no"
+    user: root
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - coroot_data:/data
+    command:
+      - --data-dir=/data
+      - --bootstrap-prometheus-url=http://prometheus:9090
+      - --bootstrap-refresh-interval=15s
+      - --bootstrap-clickhouse-address=clickhouse:9000
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      prometheus:
+        condition: service_healthy
+  node-agent:
+    image: ghcr.io/coroot/coroot-node-agent:1.38.3
+    restart: "no"
+    privileged: true
+    pid: host
+    volumes:
+      - /sys/kernel/tracing:/sys/kernel/tracing
+      - /sys/kernel/debug:/sys/kernel/debug
+      - /sys/fs/cgroup:/host/sys/fs/cgroup
+      - node_agent_data:/data
+    command:
+      - --collector-endpoint=http://coroot:8080
+      - --cgroupfs-root=/host/sys/fs/cgroup
+      - --wal-dir=/data
+      - --disable-log-parsing
+      - --disable-l7-tracing
+      - --disable-pinger
+    depends_on:
+      - coroot
+  cluster-agent:
+    image: ghcr.io/coroot/coroot-cluster-agent:1.12.0
+    restart: "no"
+    volumes:
+      - cluster_agent_data:/data
+    command:
+      - --coroot-url=http://coroot:8080
+      - --metrics-scrape-interval=15s
+      - --metrics-wal-dir=/data
+    depends_on:
+      - coroot
+  prometheus:
+    image: prom/prometheus:v2.53.5
+    restart: "no"
+    volumes:
+      - prometheus_data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=3d
+      - --storage.tsdb.retention.size=2GB
+      - --web.enable-lifecycle
+      - --web.enable-remote-write-receiver
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9090/-/healthy"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3
+    restart: "no"
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_logs:/var/log/clickhouse-server
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    configs:
+      - source: clickhouse_logging
+        target: /etc/clickhouse-server/config.d/logging_rules.xml
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8123/ping"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+volumes:
+  prometheus_data: {}
+  clickhouse_data: {}
+  clickhouse_logs: {}
+  coroot_data: {}
+  node_agent_data: {}
+  cluster_agent_data: {}
+configs:
+  clickhouse_logging:
+    content: |
+      <clickhouse>
+        <logger><level>warning</level><console>true</console></logger>
+        <query_log remove="1"/>
+        <query_thread_log remove="1"/>
+        <text_log remove="1"/>
+        <trace_log remove="1"/>
+        <metric_log remove="1"/>
+        <asynchronous_metric_log remove="1"/>
+        <part_log remove="1"/>
+        <processors_profile_log remove="1"/>
+      </clickhouse>
