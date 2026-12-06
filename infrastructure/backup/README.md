@@ -32,6 +32,14 @@ Exclude /srv/media, /mnt (NVR archive), pseudo-filesystems, swap, disposable cac
 
 Grafana 13.0.1+security-01 was migrated to a local persistent bind mount at /etc/grafana-data. The original container was stopped before copying /var/lib/grafana and retained for rollback; the new container uses the same image. The first startup failed with SQLite error 8 (attempt to write a readonly database): copied files were root-owned while Grafana ran as UID 472, GID 0. Stopping the new container, applying chown -R 472:0 to the dedicated data directory and starting again resolved the startup failure (operator confirmed). Dashboard and data-source validation remain separate acceptance checks.
 
+## Baseline execution
+
+The operator verified /etc/restic/.env is root-owned with mode 0600 and the existing snapshot is accessible without a password prompt. Inventory excluding media, NVR and Docker runtime was approximately 6.7 GiB, plus 819 MiB of Docker volumes and 208 MiB of boot files.
+
+Run [backup-baseline.sh](backup-baseline.sh) as root during a planned short service interruption. Review the script first. The script is tailored to the documented host layout; adapt the system disk, boot mounts, exclusions and service control for other hosts. It stages a file-level root filesystem copy, boot/EFI, local volume contents and private recovery metadata into /var/lib/homelab-backup/staging. It stops running Docker applications for consistency, temporarily stops the Viseron recovery timer and restarts services before uploading. It refuses to overwrite existing staging. The encrypted snapshot is tagged pre-ebpf and system-baseline; an integrity check reads all repository data.
+
+Restore to a separate empty directory and compare the restored staging tree with the original. Do not restore directly over the running OS. A complete recovery additionally needs bootloader/system installation, package and container recreation, volume restoration and application verification. This procedure does not capture a raw disk image or guarantee a consistent snapshot of every live OS process. Keep private metadata and staging directories off Git; the Docker inventories may contain secrets.
+
 ## Evidence log (2026-12-05 UTC)
 | Check | Result |
 |---|---|
@@ -43,7 +51,8 @@ Grafana 13.0.1+security-01 was migrated to a local persistent bind mount at /etc
 | Grafana persistence migration | Startup confirmed after ownership correction |
 | Repository authentication and initialization | Successful, repository format 2 |
 | Bootstrap backup, integrity check and isolated test restore | Passed, 2026-12-06 00:02 UTC |
-| Full host backup and application recovery | Pending |
+| Protected client environment and capacity preflight | Passed |
+| Full host backup and application recovery | Script prepared; execution pending |
 | Full recovery | Not yet verified |
 
 ### Bootstrap validation
