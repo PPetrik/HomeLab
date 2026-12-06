@@ -1,0 +1,6 @@
+services:
+  alloy:
+    user: "0:0"
+    volumes:
+      - /var/lib/ebpf-lab/events/tetragon:/agent-events/tetragon:ro
+      - /var/lib/ebpf-lab/events/falco:/agent-events/falco:ro
