@@ -1,0 +1,27 @@
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: homelab-test-file-open
+spec:
+  options:
+    - name: policy-mode
+      value: monitor
+  kprobes:
+    - call: sys_openat
+      syscall: true
+      args:
+        - index: 1
+          type: string
+      selectors:
+        - matchBinaries:
+            - operator: In
+              values:
+                - /tmp/homelab-ebpf-policy-demo/reader
+          matchArgs:
+            - index: 1
+              operator: Equal
+              values:
+                - "/tmp/homelab-ebpf-policy-demo/protected.txt\0"
+          matchActions:
+            - action: Override
+              argError: -13
