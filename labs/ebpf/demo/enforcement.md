@@ -15,4 +15,10 @@ Confirm the running version supports monitor/enforce modes and a kernel configur
 
 References: [enforcement modes](https://tetragon.io/docs/concepts/tracing-policy/mode/), [enforcement semantics](https://tetragon.io/docs/concepts/enforcement/), [selectors and Override](https://tetragon.io/docs/concepts/tracing-policy/selectors/).
 
-Status: preflight pending.
+## Monitor phase
+
+Preflight confirmed all four kernel options enabled, no existing tracing policies, and the running CLI supports `add --mode monitor` and `set-mode <name> <mode>`. The policy `deny-test-open.yaml` matches exclusively a dedicated test executable (copy of cat) and the exact absolute path of a synthetic file. It defaults to monitor; it does not comprehensively enforce filesystem access. The return-value action is EACCES (-13) and is suppressed in monitor mode.
+
+Create a fresh owner-only directory (stop if it already exists), copy `/usr/bin/cat` as `reader`, and create synthetic `protected.txt` and `control.txt`. Verify both reads return zero. Copy policy YAML into the Tetragon container with `docker cp`, then `docker exec tetragon tetra tracingpolicy add --mode monitor /tmp/deny-test-open.yaml`. Confirm policy enabled in monitoring mode; read control and protected files, both should succeed. Inspect dedicated policy events and ensure only the protected read matched. Do not enable enforcement until this succeeds. Rollback: `docker exec tetragon tetra tracingpolicy delete homelab-test-file-open`.
+
+Status: preflight confirmed, monitor phase pending.
