@@ -1,0 +1,24 @@
+services:
+  falco:
+    command:
+      - falco
+      - -o
+      - engine.kind=modern_ebpf
+      - -o
+      - metrics.enabled=true
+      - -o
+      - metrics.interval=30s
+      - -o
+      - metrics.output_rule=false
+      - -o
+      - webserver.enabled=true
+      - -o
+      - webserver.listen_port=8765
+      - -o
+      - webserver.prometheus_metrics_enabled=true
+    networks:
+      - metrics
+networks:
+  metrics:
+    name: ebpf-metrics
+    external: true
