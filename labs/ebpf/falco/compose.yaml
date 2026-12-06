@@ -1,0 +1,24 @@
+# Passive detection using the modern eBPF driver.
+services:
+  falco:
+    image: falcosecurity/falco:0.45.2
+    container_name: falco
+    restart: "no"
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_ADMIN
+      - SYS_RESOURCE
+      - SYS_PTRACE
+    command: ["falco", "-o", "engine.kind=modern_ebpf"]
+    volumes:
+      - /sys/kernel/tracing:/sys/kernel/tracing:ro
+      - /var/run/docker.sock:/host/var/run/docker.sock:ro
+      - /proc:/host/proc:ro
+      - /etc:/host/etc:ro
+      - ./homelab.yaml:/etc/falco/rules.d/homelab.yaml:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
