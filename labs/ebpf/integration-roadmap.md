@@ -49,3 +49,15 @@ The operator observed two Tetragon validation events. Falco emitted its test ale
 Dashboard configurations: [agent health](integration/grafana-ebpf-health.json), [runtime events](integration/grafana-ebpf-events.json).
 
 Status: metric scrape and both event sources verified. Revised discovery/rotation and notification verification pending.
+
+## Remaining acceptance and article experiments (2026-12-06)
+
+Confirmed: seven Prometheus jobs up; dashboards and availability/loss rules configured; Coroot synthetic dependency workload, maintenance HTTP measurements and CPU-profile visibility; narrowly scoped Tetragon monitor/enforce/rollback demonstrated. Coroot LAN reverse proxy setup has been reported completed. See [demo results](demo/results), [profiling](demo/profiling.md), and [enforcement](demo/enforcement.md).
+
+Priority 1: extend the sanitized event schema for the known synthetic Tetragon policy (policy name, hook, event/action and mode evidence; never retain raw arguments). Add a Falco detection rule for the same benign test action. Compare detection versus selective enforcement with UTC timestamps, a negative control and actual notification receipt/resolution. Do not claim that the configured action field alone demonstrates enforcement; use policy counters and the application exit status.
+
+Priority 2: repeat the bounded test with and without agents using a stable workload and documented time windows; compare request success/latency, host CPU and memory, collection loss counters. Distinguish resource snapshots from causal performance estimates.
+
+Priority 3: verify restart, persistence and recovery; document startup policy, health checks, retention/disk size, isolated access, backups and rollback. Retain raw telemetry privately. Publish only synthetic data, aggregate values, redacted screenshots, exact image digests and versioned configuration.
+
+Optional: bounded synthetic Coroot disk-I/O profiling demonstration. No need to add another vendor or reproduce real vulnerabilities to establish these results.
