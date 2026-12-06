@@ -50,8 +50,12 @@ Preflight passed. The short vmstat sample is a readiness observation, not a full
 
 ## Tetragon observation — 2026-12-06
 
-Tetragon was started and the operator observed process execution and exit events. A benign test command `/usr/bin/echo HomeLab-eBPF-observation` produced both process and exit events, exit status 0. Routine system activity and application health-check processes were also visible. Raw household telemetry is intentionally omitted. Image digest, collection-loss metrics and controlled 15-minute CPU/memory measurement remain pending.
+Tetragon was started and the operator observed process execution and exit events. A benign test command `/usr/bin/echo HomeLab-eBPF-observation` produced both process and exit events, exit status 0. Routine system activity and application health-check processes were also visible. Raw household telemetry is intentionally omitted. At 16:44:18 UTC, the single Docker stats sample reported 2.66% CPU and 84.29 MiB memory. Image digest: sha256:5ed9088a1582131d71b06c98e0d549a37a71ae63ab13aabefc7a47553c822a9d. The agent was stopped before Falco. Collection-loss metrics and controlled interval statistics remain pending.
 
 ## Falco detection
 
-The [Compose configuration](falco/compose.yaml) uses the modern eBPF driver with explicitly selected capabilities, no published ports and no enforcement actions. A [local validation rule](falco/homelab.yaml) matches only the benign echo marker and outputs the process name, not raw arguments. Stop Tetragon after recording its observation window, start Falco, execute the same marker, and verify a NOTICE event. Record the image digest, resource consumption and startup status. Deployment pending.
+The [Compose configuration](falco/compose.yaml) uses the modern eBPF driver with explicitly selected capabilities, no published ports and no enforcement actions. A [local validation rule](falco/homelab.yaml) matches only the benign echo marker and outputs the process name, not raw arguments. Stop Tetragon after recording its observation window, start Falco, execute the same marker, and verify a NOTICE event. Record the image digest, resource consumption and startup status. Falco 0.45.2 started at 16:45:10 UTC with modern eBPF; the benign rule emitted a NOTICE at 16:45:27 UTC. A single Docker stats sample reported 0.82% CPU and 49.85 MiB memory. Image digest: sha256:1562a643953f938e02f47319b5214d93a235f11f646d60e9b8a516fd5a64698e. These are point samples, not comparative benchmark results.
+
+## Coroot
+
+Deploy a dedicated Community Edition stack with its own Prometheus and ClickHouse, so existing monitoring remains unchanged. The initial configuration disables container log parsing and application-layer tracing to limit sensitive telemetry, with no published database or metrics ports. Use a loopback-only UI, accessed by SSH forwarding. Record image digests and verify application inventory, network dependencies and resource metrics. Deployment pending.
