@@ -38,6 +38,12 @@ Run [backup-baseline.sh](backup-baseline.sh) as root during a planned short serv
 
 Restore to a separate empty directory and compare the restored staging tree with the original. Do not restore directly over the running OS. A complete recovery additionally needs bootloader/system installation, package and container recreation, volume restoration and application verification. This procedure does not capture a raw disk image or guarantee a consistent snapshot of every live OS process. Keep private metadata and staging directories off Git; the Docker inventories may contain secrets.
 
+## Recurring backups
+
+After validating the baseline and moving its retained staging/restore-test directories out of the fixed staging path, install backup-baseline.sh as /usr/local/sbin/homelab-backup (root:root, 0700) and [homelab-backup.cron](homelab-backup.cron) as /etc/cron.d/homelab-backup (root:root, 0644). Schedule Monday, Wednesday and Saturday at 03:30 local server time. Each invocation creates a logically complete snapshot with deduplicated incremental storage; Monday/Wednesday run repository metadata checks, Saturday verifies all data. Application downtime applies to each run. A successful scheduled run removes only its own staging tree; a failed run retains staging and blocks subsequent runs pending investigation. Logs are appended to /var/log/homelab-backup.log.
+
+Target: retain at least two independently restorable logical snapshots, including the pre-ebpf baseline. Append-only server configuration deliberately prevents routine deletion/pruning; no automatic retention deletion is configured. Monitor capacity and use a separate authorized maintenance procedure for retention when required. Multiple snapshots in one repository do not protect against disk loss; an independent copy or second backup destination is needed for that.
+
 ## Evidence log (2026-12-05 UTC)
 | Check | Result |
 |---|---|
