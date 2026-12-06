@@ -30,8 +30,6 @@ Use [.env.example](.env.example) as the template for /etc/restic/.env on the sou
 ## Backup scope
 Exclude /srv/media, /mnt (NVR archive), pseudo-filesystems, swap, disposable caches and reproducible image layers. Include application configurations, persistent volumes, deployment definitions and system recovery metadata. Use application-consistent database backups or briefly stop affected services before copying their data. Raw live database copies are not sufficient. A full disk image is a separate recovery option requiring adequately sized media.
 
-Grafana 13.0.1+security-01 was migrated to a local persistent bind mount at /etc/grafana-data. The original container was stopped before copying /var/lib/grafana and retained for rollback; the new container uses the same image. The first startup failed with SQLite error 8 (attempt to write a readonly database): copied files were root-owned while Grafana ran as UID 472, GID 0. Stopping the new container, applying chown -R 472:0 to the dedicated data directory and starting again resolved the startup failure (operator confirmed). Dashboard and data-source validation remain separate acceptance checks.
-
 ## Baseline execution
 
 The operator verified /etc/restic/.env is root-owned with mode 0600 and the existing snapshot is accessible without a password prompt. Inventory excluding media, NVR and Docker runtime was approximately 6.7 GiB, plus 819 MiB of Docker volumes and 208 MiB of boot files.
