@@ -1,5 +1,7 @@
 services:
   falco:
+    environment:
+      FALCO_CGROUP_MEM_PATH: /sys/fs/cgroup/memory.current
     command:
       - falco
       - -o
