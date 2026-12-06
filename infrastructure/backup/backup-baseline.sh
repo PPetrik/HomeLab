@@ -14,7 +14,7 @@ set +a
 restic snapshots >/dev/null
 [[ $(docker info --format '{{.DockerRootDir}}') == /var/lib/docker ]] || { echo "Unexpected Docker root"; exit 1; }
 [[ -b /dev/sda ]] || { echo "Expected system disk not found"; exit 1; }
-mountpoint -q /boot && mountpoint -q /boot/efi
+mountpoint -q /boot && mountpoint -q /boot/efi || { echo 'Boot filesystem not mounted'; exit 1; }
 BASE=/var/lib/homelab-backup
 install -d -m 0700 "$BASE"
 exec 9>"$BASE/lock"
@@ -75,6 +75,7 @@ for c in "${RUNNING[@]}"; do
   if [[ "$c" == viseron && $viseron_active == 1 ]]; then continue; fi
   STOPPED+=("$c")
   docker stop -t 60 "$c"
+  [[ $(docker inspect -f '{{.State.ExitCode}}' "$c") != 137 ]] || { echo "Forced stop detected: $c"; exit 1; }
 done
 # Copy the root filesystem without crossing mountpoints. Exclusions are rooted
 # in the source tree, not shell-expanded. /boot and EFI are copied separately.
@@ -94,6 +95,8 @@ rsync -aHAXx --numeric-ids /boot/efi/ "$ROOTFS/boot/efi/"
 # Preserve named/anonymous local volume contents, not Docker engine metadata.
 for volume in "${VOLUMES[@]}"; do
   driver=$(docker volume inspect -f '{{.Driver}}' "$volume")
+  opts=$(docker volume inspect -f '{{json .Options}}' "$volume")
+  [[ "$opts" == null || "$opts" == "{}" ]] || { echo "Volume has special options: $volume"; exit 1; }
   src=$(docker volume inspect -f '{{.Mountpoint}}' "$volume")
   [[ "$driver" == local && "$src" == "/var/lib/docker/volumes/$volume/_data" ]] || { echo "Nonstandard volume: $volume; aborting"; exit 1; }
   dst="$ROOTFS/var/lib/docker/volumes/$volume/_data"
