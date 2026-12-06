@@ -7,3 +7,5 @@ Recreate only the `coroot` service using `docker compose up -d --no-deps coroot`
 Rollback: remove the `COROOT_BIND_IP` assignment from the local `.env` and recreate only Coroot; the default returns to loopback.
 
 Status: proposed, user-side deployment pending.
+
+Operator confirmed the Coroot container was rebuilt and reverse-proxy configuration completed (2026-12-06). Authentication and access restrictions have not been independently checked.
