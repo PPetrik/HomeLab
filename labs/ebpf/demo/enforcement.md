@@ -21,4 +21,8 @@ Preflight confirmed all four kernel options enabled, no existing tracing policie
 
 Create a fresh owner-only directory (stop if it already exists), copy `/usr/bin/cat` as `reader`, and create synthetic `protected.txt` and `control.txt`. Verify both reads return zero. Copy policy YAML into the Tetragon container with `docker cp`, then `docker exec tetragon tetra tracingpolicy add --mode monitor /tmp/deny-test-open.yaml`. Confirm policy enabled in monitoring mode; read control and protected files, both should succeed. Inspect dedicated policy events and ensure only the protected read matched. Do not enable enforcement until this succeeds. Rollback: `docker exec tetragon tetra tracingpolicy delete homelab-test-file-open`.
 
-Status: preflight confirmed, monitor phase pending.
+## Monitor result (2026-12-06)
+
+Both baseline and monitor-mode reads returned exit code 0. Policy list initially showed mode `monitor`, NPOST=0, NENFORCE=0, NMONITOR=0. After the two synthetic reads, NPOST=1, NENFORCE=0, NMONITOR=1. One event at 21:13:13 UTC matched the dedicated reader and protected file, with function `__x64_sys_openat`, policy `homelab-test-file-open`, action `KPROBE_ACTION_OVERRIDE`; neither the control read nor the earlier unrelated reader produced a policy event. Action describes the policy, not proof of execution; NENFORCE=0 and successful read establish monitor semantics. Re-adding the existing policy returned a duplicate-key error, as expected. Operator deleted the policy successfully. No private identifiers or raw events published.
+
+Status: monitor verified; enforcement and rollback result pending.
