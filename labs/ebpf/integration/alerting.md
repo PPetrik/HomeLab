@@ -25,4 +25,4 @@ Suggested labels: lab=ebpf, severity=info for validation, severity=warning for u
 
 References: [Grafana-managed alert rules](https://grafana.com/docs/grafana/latest/alerting/alerting-rules/create-grafana-managed-rule/), [Loki alerting](https://grafana.com/docs/grafana/latest/datasources/loki/alerting/).
 
-Status: proposed rules, delivery not yet verified.
+Status (2026-12-06): operator confirmed both agent availability rules are configured and Normal. Actual end-to-end notification receipt and resolution timing not yet documented.
