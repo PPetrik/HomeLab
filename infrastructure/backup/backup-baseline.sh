@@ -67,14 +67,25 @@ cleanup() {
   exit "$rc"
 }
 trap cleanup EXIT
+trap 'echo "Backup failed at line $LINENO (status $?)" >&2' ERR
 trap 'exit 130' INT
 trap 'exit 143' TERM
 if (( timer_active )); then systemctl stop viseron-recover.timer; fi
-if (( viseron_active )); then systemctl stop viseron.service; fi
+if (( viseron_active )); then
+  # The systemd-owned container uses --rm, so collect exit status before removal.
+  timeout 240 docker wait viseron > "$META/viseron-exit-code.txt" &
+  waiter=$!
+  systemctl stop viseron.service
+  wait "$waiter"
+  [[ $(cat "$META/viseron-exit-code.txt") == 0 ]] || { echo "Viseron did not exit cleanly; aborting"; exit 1; }
+fi
 for c in "${RUNNING[@]}"; do
   if [[ "$c" == viseron && $viseron_active == 1 ]]; then continue; fi
+  # Stateless metric exporters do not own databases or application volumes.
+  if [[ "$c" == mktxp || "$c" == node-exporter ]]; then continue; fi
+  echo "Stopping $c"
   STOPPED+=("$c")
-  docker stop -t 60 "$c"
+  docker stop -t 120 "$c"
   [[ $(docker inspect -f '{{.State.ExitCode}}' "$c") != 137 ]] || { echo "Forced stop detected: $c"; exit 1; }
 done
 # Copy the root filesystem without crossing mountpoints. Exclusions are rooted
