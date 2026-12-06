@@ -29,6 +29,9 @@ def mem_used_mib():
     return round((values["MemTotal"] - values["MemAvailable"]) / 1024, 2)
 
 def container_stats(names):
+    running = set(subprocess.check_output(["docker", "ps", "--format", "{{.Names}}"], text=True).splitlines())
+    if running.intersection(PHASES["combined"]) != set(names):
+        raise RuntimeError("Running lab containers do not match the selected phase")
     if not names:
         return []
     p = subprocess.run(["docker", "stats", "--no-stream", "--format", "{{json .}}", *names],
