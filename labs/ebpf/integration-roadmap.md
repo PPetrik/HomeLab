@@ -32,4 +32,10 @@ All three agents run together, private metrics are reachable and collection erro
 - [Loki and Alloy ingestion](https://grafana.com/docs/loki/latest/send-data/alloy/)
 - [Coroot architecture](https://docs.coroot.com/installation/architecture/)
 
-Status: proposed, not deployed.
+## Metrics integration — 2026-12-06
+
+The Tetragon and Falco [metrics overrides](tetragon/compose.metrics.yaml) and [Falco override](falco/compose.metrics.yaml) attach both agents to the internal ebpf-metrics Docker network, without published metrics ports. The existing Prometheus container was attached to the same network; the existing TSDB and configuration jobs were retained. See [scrape job fragment](integration/prometheus-scrape-jobs.yml).
+
+An initial configuration edit produced an empty candidate file. The original configuration was restored from its preserved backup. A corrected candidate was validated with promtool before applying, but the running container still saw the old individually bind-mounted file (different SHA-256 hashes). SIGHUP reloaded that old file, so a container restart was necessary to remount the current source. After restart, all five jobs reported up=1, including both added agent jobs and all three existing jobs. No existing TSDB replacement was performed.
+
+Status: metrics scrape connectivity verified. Counter validation, dashboard, logs pipeline, notifications and recovery tests pending.
