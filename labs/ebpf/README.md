@@ -46,4 +46,12 @@ vmstat 1 11
 | CPU | 95–98% idle during short vmstat observation |
 | Existing containers | 12 running |
 
-Preflight passed. The short vmstat sample is a readiness observation, not a full experimental baseline. Tetragon v1.8.0 Compose is prepared; deployment and 15-minute baseline measurement remain pending.
+Preflight passed. The short vmstat sample is a readiness observation, not a full experimental baseline.
+
+## Tetragon observation — 2026-12-06
+
+Tetragon was started and the operator observed process execution and exit events. A benign test command `/usr/bin/echo HomeLab-eBPF-observation` produced both process and exit events, exit status 0. Routine system activity and application health-check processes were also visible. Raw household telemetry is intentionally omitted. Image digest, collection-loss metrics and controlled 15-minute CPU/memory measurement remain pending.
+
+## Falco detection
+
+The [Compose configuration](falco/compose.yaml) uses the modern eBPF driver with explicitly selected capabilities, no published ports and no enforcement actions. A [local validation rule](falco/homelab.yaml) matches only the benign echo marker and outputs the process name, not raw arguments. Stop Tetragon after recording its observation window, start Falco, execute the same marker, and verify a NOTICE event. Record the image digest, resource consumption and startup status. Deployment pending.
