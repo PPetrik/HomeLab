@@ -56,7 +56,7 @@ Target: retain at least two independently restorable logical snapshots, includin
 | Repository authentication and initialization | Successful, repository format 2 |
 | Bootstrap backup, integrity check and isolated test restore | Passed, 2026-12-06 00:02 UTC |
 | Protected client environment and capacity preflight | Passed |
-| Full host backup and application recovery | Baseline snapshot saved; full integrity check passed; restore verification pending |
+| Full host backup and application recovery | Baseline snapshot saved; integrity and isolated file-level restore passed |
 | Full recovery | Not yet verified |
 
 ### First baseline attempt (2026-12-06 UTC)
@@ -65,7 +65,7 @@ Docker events showed Viseron and MKTXP exited with status 137. The original scri
 
 ### Second baseline attempt (2026-12-06 UTC)
 
-After increasing the Viseron shutdown timeout and excluding stateless exporters from the shutdown sequence, Viseron exited with status 0 and all 12 Docker services returned to running status. The operator's SSH session was interrupted after the snapshot was saved. Subsequent verification showed one pre-ebpf baseline snapshot created at 00:49 UTC, staged root filesystem approximately 6.4 GiB, boot files 208 MiB, volume contents 821 MiB, and recovery metadata 244 KiB. A stale lock remaining after the SSH interruption was removed with ordinary restic unlock. The subsequent restic check --read-data verified 2 snapshots, 4 index files and all 184 packs in 29m04s, with no errors. Isolated full-tree restore remains pending. Do not repeat the shutdown/upload unnecessarily; verify the existing snapshot first.
+After increasing the Viseron shutdown timeout and excluding stateless exporters from the shutdown sequence, Viseron exited with status 0 and all 12 Docker services returned to running status. The operator's SSH session was interrupted after the snapshot was saved. Subsequent verification showed one pre-ebpf baseline snapshot created at 00:49 UTC, staged root filesystem approximately 6.4 GiB, boot files 208 MiB, volume contents 821 MiB, and recovery metadata 244 KiB. A stale lock remaining after the SSH interruption was removed with ordinary restic unlock. The subsequent restic check --read-data verified 2 snapshots, 4 index files and all 184 packs in 29m04s, with no errors. Isolated restore succeeded: 167,988 files/directories (6.020 GiB) in 29m33s. The Grafana SQLite database SHA-256 matched between the staged and restored files. A checksum/metadata rsync dry-run reported only four missing special files under the fwupd GPG-agent runtime directory (S.gpg-agent, S.gpg-agent.browser, S.gpg-agent.extra, S.gpg-agent.ssh); these are transient IPC sockets, not persistent application data. No ordinary file differences were reported. Bare-metal boot and application runtime recovery remain untested. Do not repeat the shutdown/upload unnecessarily; verify the existing snapshot first.
 
 ### Bootstrap validation
 
