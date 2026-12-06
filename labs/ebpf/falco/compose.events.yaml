@@ -28,3 +28,9 @@ services:
       - file_output.filename=/events/falco.jsonl
     volumes:
       - /var/lib/ebpf-lab/events/falco:/events
+    networks:
+      - metrics
+networks:
+  metrics:
+    name: ebpf-metrics
+    external: true
