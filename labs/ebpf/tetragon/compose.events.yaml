@@ -8,3 +8,9 @@ services:
       - --export-file-perm=600
     volumes:
       - /var/lib/ebpf-lab/events/tetragon:/events
+    networks:
+      - metrics
+networks:
+  metrics:
+    name: ebpf-metrics
+    external: true
