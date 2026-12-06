@@ -23,6 +23,10 @@ proxy_send_timeout 300s;
 ```
 Before using credentials through the proxy, configure upstream TLS verification with a trusted backend certificate and matching DNS SAN (proxy_ssl_verify, proxy_ssl_trusted_certificate, proxy_ssl_server_name and proxy_ssl_name). Keep direct access with the backend certificate as a recovery route independent of NPM. Do not expose the backup API publicly.
 
+## Client environment
+
+Use [.env.example](.env.example) as the template for /etc/restic/.env on the source host. Set owner root:root and permissions 0600. Install the public backend certificate separately at /etc/restic/server.crt. Use Bash-compatible shell quoting for passwords; load the trusted local file with `set -a; . /etc/restic/.env; set +a` in a root-owned backup script. Never commit the populated .env. Keep the passwords and certificate in an independent recovery kit; exclude the populated .env from the backup itself.
+
 ## Backup scope
 Exclude /srv/media, /mnt (NVR archive), pseudo-filesystems, swap, disposable caches and reproducible image layers. Include application configurations, persistent volumes, deployment definitions and system recovery metadata. Use application-consistent database backups or briefly stop affected services before copying their data. Raw live database copies are not sufficient. A full disk image is a separate recovery option requiring adequately sized media.
 
@@ -37,9 +41,14 @@ Grafana 13.0.1+security-01 was migrated to a local persistent bind mount at /etc
 | HTTPS through reverse proxy | HTTP 401 observed |
 | Upstream certificate verification | Pending |
 | Grafana persistence migration | Startup confirmed after ownership correction |
-| Repository authentication and initialization | Pending |
-| First backup, integrity check and isolated test restore | Pending |
+| Repository authentication and initialization | Successful, repository format 2 |
+| Bootstrap backup, integrity check and isolated test restore | Passed, 2026-12-06 00:02 UTC |
+| Full host backup and application recovery | Pending |
 | Full recovery | Not yet verified |
+
+### Bootstrap validation
+
+A 26-byte synthetic test file was backed up in a snapshot tagged bootstrap-test. `restic check --read-data` read both packs and returned "no errors were found". Restoration to a separate temporary directory succeeded. Both original and restored files had SHA-256 `1d44f3dd86990c01e64d7fe43671c6649d9182b47cb4ee7c2be77913885ba4d2`; binary comparison reported RESTORE VERIFIED. This validates the basic round trip for the test file, not a complete system recovery.
 
 HTTP 401 confirms reachability and expected unauthenticated behavior, not successful backup or recovery. Record versions, timestamps, sanitized outputs, exit codes and test-restore checksums as checks complete. Never publish credentials, private keys, raw inventories or household data.
 
