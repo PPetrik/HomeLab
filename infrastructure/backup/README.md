@@ -56,12 +56,16 @@ Target: retain at least two independently restorable logical snapshots, includin
 | Repository authentication and initialization | Successful, repository format 2 |
 | Bootstrap backup, integrity check and isolated test restore | Passed, 2026-12-06 00:02 UTC |
 | Protected client environment and capacity preflight | Passed |
-| Full host backup and application recovery | First attempt aborted; retry pending |
+| Full host backup and application recovery | Baseline snapshot saved; integrity and restore verification pending |
 | Full recovery | Not yet verified |
 
 ### First baseline attempt (2026-12-06 UTC)
 
 Docker events showed Viseron and MKTXP exited with status 137. The original script stopped on the MKTXP forced exit, automatically resumed previously stopped applications and did not upload a baseline snapshot. Staging contained only recovery metadata. The revised script leaves stateless exporters running and verifies the Viseron exit status, with a longer shutdown timeout. The revised procedure has not yet been validated.
+
+### Second baseline attempt (2026-12-06 UTC)
+
+After increasing the Viseron shutdown timeout and excluding stateless exporters from the shutdown sequence, Viseron exited with status 0 and all 12 Docker services returned to running status. The operator's SSH session was interrupted after the snapshot was saved. Subsequent verification showed one pre-ebpf baseline snapshot created at 00:49 UTC, staged root filesystem approximately 6.4 GiB, boot files 208 MiB, volume contents 821 MiB, and recovery metadata 244 KiB. Integrity verification and isolated full-tree restore remain pending. Do not repeat the shutdown/upload unnecessarily; verify the existing snapshot first.
 
 ### Bootstrap validation
 
