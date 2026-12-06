@@ -1,0 +1,9 @@
+- rule: HomeLab benign observation
+  desc: Detect a known harmless execution marker used for lab validation
+  condition: >
+    evt.type in (execve, execveat) and
+    proc.name = echo and
+    proc.args contains "HomeLab-eBPF-observation"
+  output: "HomeLab benign observation (process=%proc.name)"
+  priority: NOTICE
+  tags: [homelab, validation]
