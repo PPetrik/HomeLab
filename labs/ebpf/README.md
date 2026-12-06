@@ -31,4 +31,19 @@ vmstat 1 11
 - [Coroot requirements](https://docs.coroot.com/installation/requirements/)
 - [Coroot Docker installation](https://docs.coroot.com/installation/docker/)
 
-Status: preflight pending. No agent has been deployed or tested.
+## Preflight results — 2026-12-06
+
+| Item | Observed |
+|---|---|
+| OS | Ubuntu 24.04.4 LTS |
+| Kernel and architecture | 6.8.0-151-generic, x86_64 |
+| Docker / Compose | 29.4.3 / v5.1.3 |
+| Kernel BTF | Available |
+| BPF, BPF_SYSCALL, BPF_JIT, CGROUP_BPF, PERF_EVENTS, KPROBES, DEBUG_INFO_BTF, FTRACE | All enabled |
+| Mounted interfaces | cgroup2, bpffs, tracefs |
+| Memory | 11 GiB total, 8.4 GiB available |
+| Root filesystem | 466 GiB total, 316 GiB available |
+| CPU | 95–98% idle during short vmstat observation |
+| Existing containers | 12 running |
+
+Preflight passed. The short vmstat sample is a readiness observation, not a full experimental baseline. Tetragon v1.8.0 Compose is prepared; deployment and 15-minute baseline measurement remain pending.
