@@ -18,6 +18,9 @@ loki.process "tetragon" {
     expressions = {
       exec_binary = "process_exec.process.binary",
       exit_binary = "process_exit.process.binary",
+      policy_name = "process_kprobe.policy_name",
+      policy_hook = "process_kprobe.function_name",
+      policy_action = "process_kprobe.action",
       event_time = "time",
     }
     drop_malformed = true
@@ -34,7 +37,7 @@ loki.process "tetragon" {
   // Output only a basename and event type. Do not retain arguments or raw JSON.
   stage.template {
     source = "summary"
-    template = "{{ if .exec_binary }}process_exec binary={{ base .exec_binary }}{{ else if .exit_binary }}process_exit binary={{ base .exit_binary }}{{ else }}other_event{{ end }}{{ if contains \"HomeLab-eBPF-observation\" .Entry }} validation_marker=true{{ end }}"
+    template = "{{ if .exec_binary }}process_exec binary={{ base .exec_binary }}{{ else if .exit_binary }}process_exit binary={{ base .exit_binary }}{{ else if and .policy_name (eq .policy_name \"homelab-test-file-open\") }}process_kprobe policy=homelab-test-file-open hook={{ .policy_hook }} configured_action={{ .policy_action }}{{ else }}other_event{{ end }}{{ if contains \"HomeLab-eBPF-observation\" .Entry }} validation_marker=true{{ end }}"
   }
   stage.output {
     source = "summary"
@@ -56,6 +59,7 @@ loki.process "falco" {
     expressions = {
       rule = "rule",
       priority = "priority",
+      result = "output_fields.\"evt.res\"",
       event_time = "time",
     }
     drop_malformed = true
@@ -72,7 +76,7 @@ loki.process "falco" {
   // Rules and priority are retained; messages and command arguments are not.
   stage.template {
     source = "summary"
-    template = "rule={{ .rule }} priority={{ .priority }}"
+    template = "rule={{ .rule }} priority={{ .priority }}{{ if and .rule (eq .rule \"HomeLab protected file open attempt\") }} result={{ .result }}{{ end }}"
   }
   stage.output {
     source = "summary"
