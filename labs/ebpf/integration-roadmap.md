@@ -38,4 +38,14 @@ The Tetragon and Falco [metrics overrides](tetragon/compose.metrics.yaml) and [F
 
 An initial configuration edit produced an empty candidate file. The original configuration was restored from its preserved backup. A corrected candidate was validated with promtool before applying, but the running container still saw the old individually bind-mounted file (different SHA-256 hashes). SIGHUP reloaded that old file, so a container restart was necessary to remount the current source. After restart, all five jobs reported up=1, including both added agent jobs and all three existing jobs. No existing TSDB replacement was performed.
 
-Status: metrics scrape connectivity verified. Counter validation, dashboard, logs pipeline, notifications and recovery tests pending.
+Metrics: the operator confirmed dashboard panels and additional Falco syscall, rule-match and CPU metrics. Falco container memory initially returned zero on cgroup v2; `/sys/fs/cgroup/memory.current` was readable. Setting FALCO_CGROUP_MEM_PATH to that path yielded 50,802,688 bytes (approximately 48.4 MiB).
+
+## Log pipeline — 2026-12-06
+
+Loki 3.7.11 and Alloy v1.22.0 were deployed on a separate internal network with persistent volumes and 72h Loki retention. Grafana successfully queried a synthetic file marker. Tetragon then exported JSON with native rotation; Falco emitted JSON to a dedicated root-access-only directory and logrotate was configured. Alloy rewrites entries into minimized summaries; raw arguments are not forwarded.
+
+The operator observed two Tetragon validation events. Falco emitted its test alert to a file, but Alloy started before the file existed and skipped its static target. Restarting Alloy after the file appeared resolved the issue, and Falco became searchable in Grafana. Alloy logs also reported late historical entries rejected by Loki. The revised configuration adds periodic file discovery and an explicit 30-minute stale-event drop counter; it preserves original timestamps. These revisions, rotation behavior, negative control and alert delivery remain to be verified.
+
+Dashboard configurations: [agent health](integration/grafana-ebpf-health.json), [runtime events](integration/grafana-ebpf-events.json).
+
+Status: metric scrape and both event sources verified. Revised discovery/rotation and notification verification pending.
