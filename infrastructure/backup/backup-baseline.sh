@@ -3,6 +3,13 @@
 # Run only during an approved maintenance window on the documented Docker host.
 set -Eeuo pipefail
 umask 077
+MODE=${1:-baseline}
+case "$MODE" in
+  baseline) TAG=pre-ebpf; FULL_CHECK=1 ;;
+  scheduled) TAG=scheduled; FULL_CHECK=0 ;;
+  scheduled-full-check) TAG=scheduled; FULL_CHECK=1 ;;
+  *) echo 'Usage: backup-baseline.sh [baseline|scheduled|scheduled-full-check]'; exit 2 ;;
+esac
 [[ $EUID -eq 0 ]] || { echo "Run as root"; exit 1; }
 for cmd in rsync restic docker systemctl sfdisk vgcfgbackup; do command -v "$cmd" >/dev/null; done
 ENV=/etc/restic/.env
@@ -122,7 +129,14 @@ viseron_active=0
 trap - EXIT INT TERM
 docker ps --format '{{.Names}}'
 du -sh "$STAGE"
-restic backup "$STAGE" --tag pre-ebpf --tag system-baseline
-restic snapshots --tag pre-ebpf
-restic check --read-data
-echo "Backup and integrity check complete. Staging retained for restore validation."
+restic backup "$STAGE" --tag "$TAG" --tag system-baseline
+restic snapshots --tag "$TAG"
+if (( FULL_CHECK )); then restic check --read-data; else restic check; fi
+if [[ "$MODE" == baseline ]]; then
+  echo "Backup and integrity check complete. Staging retained for restore validation."
+else
+  # Only remove the staging tree created by this successful invocation.
+  # Failed runs preserve staging and block subsequent runs for investigation.
+  rm -rf --one-file-system -- "$STAGE"
+  echo "Scheduled backup and integrity check complete."
+fi
