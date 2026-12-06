@@ -1,6 +1,6 @@
 # Preliminary resource observations — 2026-12-06 UTC
 
-Two uploaded CSV captures contain 11 and 9 timestamps respectively, 30 s apart, rather than the planned 30 timestamps each. All expected container rows are present at each recorded timestamp. These are preliminary short observation windows under ordinary home-lab workload, not a controlled benchmark. No baseline-only or isolated repeated Tetragon/Falco series is available yet.
+The operator intentionally ended the measurement windows early and accepted the results for the functional demonstration. The Coroot-only capture contains 11 timestamps spanning 5 minutes between first and last sample; the combined capture contains 9 timestamps spanning 4 minutes, at 30 s intervals. All expected container rows are present at each recorded timestamp. These are preliminary short observation windows under ordinary home-lab workload, not a controlled benchmark. No baseline-only or isolated repeated Tetragon/Falco series is available yet.
 
 | Phase | Samples | Host CPU busy mean (%) | Host memory used mean (MiB) | Sum of observed lab-container CPU (%) | Sum of observed lab-container memory (MiB) |
 |---|---:|---:|---:|---:|---:|
@@ -26,7 +26,7 @@ Two uploaded CSV captures contain 11 and 9 timestamps respectively, 30 s apart, 
 
 Host CPU uses /proc/stat deltas (idle and iowait excluded from busy). Docker CPU percentages use per-core normalization and therefore are not directly comparable to host-wide CPU percentages. Container memory is Docker stats reported usage, not the complete host resource overhead. The Coroot stack includes storage and UI components, so report node-agent and stack measurements separately. The combined stack used approximately 970 MiB of reported container memory in the observed window; the Coroot node agent alone used approximately 455–458 MiB.
 
-The captures confirm simultaneous running containers, not detection accuracy, absence of event loss, application-level latency, or causality for differences in host utilization. Repeat equal 15-minute windows under comparable load; obtain all 30 samples and at least a baseline before estimating overhead. Raw household data is not published.
+The captures confirm simultaneous running containers, not detection accuracy, absence of event loss, application-level latency, or causality for differences in host utilization. The operator accepted these observations as sufficient for the article's qualitative demonstration. Equal-duration repeated windows and a baseline would be required only for a quantitative overhead or comparative benchmark claim; no such claim is made. Raw household data is not published.
 
 ## Observed image digests
 
