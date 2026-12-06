@@ -7,6 +7,10 @@ loki.source.file "validation" {
 loki.source.file "tetragon" {
   targets = [{"__path__" = "/agent-events/tetragon/tetragon.jsonl", "source" = "tetragon"}]
   forward_to = [loki.process.tetragon.receiver]
+  file_match {
+    enabled = true
+    sync_period = "5s"
+  }
 }
 
 loki.process "tetragon" {
@@ -22,6 +26,11 @@ loki.process "tetragon" {
     source = "event_time"
     format = "RFC3339Nano"
   }
+  // Retain source timestamps; do not replay delayed history into the live stream.
+  stage.drop {
+    older_than = "30m"
+    drop_counter_reason = "stale_event"
+  }
   // Output only a basename and event type. Do not retain arguments or raw JSON.
   stage.template {
     source = "summary"
@@ -36,6 +45,10 @@ loki.process "tetragon" {
 loki.source.file "falco" {
   targets = [{"__path__" = "/agent-events/falco/falco.jsonl", "source" = "falco"}]
   forward_to = [loki.process.falco.receiver]
+  file_match {
+    enabled = true
+    sync_period = "5s"
+  }
 }
 
 loki.process "falco" {
@@ -50,6 +63,11 @@ loki.process "falco" {
   stage.timestamp {
     source = "event_time"
     format = "RFC3339Nano"
+  }
+  // Retain source timestamps; do not replay delayed history into the live stream.
+  stage.drop {
+    older_than = "30m"
+    drop_counter_reason = "stale_event"
   }
   // Rules and priority are retained; messages and command arguments are not.
   stage.template {
