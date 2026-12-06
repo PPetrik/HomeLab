@@ -1,0 +1,15 @@
+# RouterOS Apps definition. Supply certificates privately.
+name: restic-backup
+descr: Restic backup repository
+category: storage
+page: https://github.com/restic/rest-server
+services:
+  rest-server:
+    image: docker.io/restic/rest-server:0.14.0
+    environment:
+      - OPTIONS=--append-only --private-repos --tls --tls-cert /data/server.crt --tls-key /data/server.key
+    volumes:
+      - data:/data
+    ports:
+      - 8000:8000:api
+    restart: unless-stopped
