@@ -12,7 +12,6 @@
   desc: Detect the synthetic reader opening the exact test file
   condition: >
     evt.type = openat and
-    evt.dir = < and
     proc.exepath = /tmp/homelab-ebpf-policy-demo/reader and
     evt.arg.name = /tmp/homelab-ebpf-policy-demo/protected.txt
   output: "HomeLab protected file open attempt (result=%evt.res)"
