@@ -3,7 +3,7 @@ services:
   falco:
     image: falcosecurity/falco:0.45.2
     container_name: falco
-    restart: "no"
+    restart: unless-stopped
     cap_drop:
       - ALL
     cap_add:
