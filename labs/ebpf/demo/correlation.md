@@ -14,6 +14,20 @@ Load the existing policy in monitor mode, confirm status, record UTC timestamps 
 | Enforce | 12:30:58 | 0 | 1 (Permission denied) | 2 | 1 | 1 |
 | Rollback | after enforce | not repeated | 0 | policy deleted | — | — |
 
-The operator confirmed actual notification delivery: Firing at 12:29 UTC (displayed to minute precision, A=1), Resolved at 12:34 UTC (A=0). This proves receipt and resolution for the configured Falco-derived rule. Exact delay in seconds is not available. The source-specific timeline for the denied and rollback reads has not been provided; do not infer that Falco observed either from the notification alone. No recipients, private links or internal identifiers published.
+The operator confirmed actual notification delivery: Firing at 12:29 UTC (displayed to minute precision, A=1), Resolved at 12:34 UTC (A=0). This proves receipt and resolution for the configured Falco-derived rule. Exact delay in seconds is not available. The screenshot below establishes the source-specific event sequence independently of the notification. The reported resolution at 12:34 UTC is earlier than the expected expiry of a five-minute window after the final event at 12:30:59 UTC; exact evaluation history and notification grouping have not been verified. No recipients, private links or internal identifiers published.
 
-Status: detection notification and resolution, selective enforcement and rollback verified. Event-by-event cross-source correlation remains to be confirmed.
+## Cross-source event timeline
+
+The operator supplied a Grafana screenshot showing five matching events. Display timestamps were local UTC+02:00; normalized below to UTC.
+
+| UTC timestamp | Source | Event / outcome |
+|---|---|---|
+| 12:28:54.032 | Tetragon | policy match; configured action Override |
+| 12:28:54.032 | Falco | SUCCESS |
+| 12:30:58.384 | Tetragon | policy match; configured action Override |
+| 12:30:58.384 | Falco | EACCES |
+| 12:30:59.181 | Falco | SUCCESS after policy deletion |
+
+No matching control-file records are visible in this query. The screenshot has millisecond display precision; equal displayed timestamps do not establish exact ordering or latency. Tetragon's identical configured action field in monitor/enforce is distinguished by the independently observed counters and Falco status. The rollback has no matching Tetragon policy event. The screenshot is not published; this table preserves the synthetic evidence without unrelated metadata.
+
+Status: cross-source correlation, detection notification, selective enforcement and rollback verified; exact notification evaluation timing remains unverified.
