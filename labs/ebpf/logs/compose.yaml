@@ -3,7 +3,7 @@ services:
   loki:
     image: grafana/loki:3.7.11
     container_name: ebpf-loki
-    restart: "no"
+    restart: unless-stopped
     command: ["-config.file=/etc/loki/config.yaml"]
     volumes:
       - ./loki.yaml:/etc/loki/config.yaml:ro
@@ -17,7 +17,7 @@ services:
   alloy:
     image: grafana/alloy:v1.22.0
     container_name: ebpf-alloy
-    restart: "no"
+    restart: unless-stopped
     command:
       - run
       - --server.http.listen-addr=0.0.0.0:12345
