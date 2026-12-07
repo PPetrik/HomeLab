@@ -4,7 +4,7 @@ name: coroot-lab
 services:
   coroot:
     image: ghcr.io/coroot/coroot:1.29.4
-    restart: "no"
+    restart: unless-stopped
     user: root
     ports:
       - "${COROOT_BIND_IP:-127.0.0.1}:18080:8080"
@@ -22,7 +22,7 @@ services:
         condition: service_healthy
   node-agent:
     image: ghcr.io/coroot/coroot-node-agent:1.38.3
-    restart: "no"
+    restart: unless-stopped
     privileged: true
     pid: host
     volumes:
@@ -41,7 +41,7 @@ services:
       - coroot
   cluster-agent:
     image: ghcr.io/coroot/coroot-cluster-agent:1.12.0
-    restart: "no"
+    restart: unless-stopped
     volumes:
       - cluster_agent_data:/data
     command:
@@ -52,7 +52,7 @@ services:
       - coroot
   prometheus:
     image: prom/prometheus:v2.53.5
-    restart: "no"
+    restart: unless-stopped
     volumes:
       - prometheus_data:/prometheus
     command:
@@ -70,7 +70,7 @@ services:
       start_period: 10s
   clickhouse:
     image: clickhouse/clickhouse-server:24.3
-    restart: "no"
+    restart: unless-stopped
     environment:
       CLICKHOUSE_SKIP_USER_SETUP: "1"
     volumes:
