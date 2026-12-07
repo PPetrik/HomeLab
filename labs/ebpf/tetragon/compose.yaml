@@ -7,7 +7,7 @@ services:
     privileged: true
     pid: host
     cgroup: host
-    restart: "no"
+    restart: unless-stopped
     volumes:
       - /sys/kernel/btf/vmlinux:/var/lib/tetragon/btf:ro
     logging:
