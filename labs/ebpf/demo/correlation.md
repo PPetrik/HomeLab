@@ -6,4 +6,14 @@ In Grafana Explore, use `{source=~"falco|tetragon"} |~ "HomeLab protected file o
 
 Load the existing policy in monitor mode, confirm status, record UTC timestamps and read control/protected synthetic files. Verify both succeed and only the protected operation matches. Switch the same narrow policy to enforce mode, verify mode, repeat the two reads, and record exit statuses and policy counters. Delete the policy immediately after the test and verify no policy is loaded and the synthetic file is readable again. Never use real sensitive files or production processes. The Falco rule event status and Tetragon configured action are independent observations. The configured action alone does not prove actual enforcement: use NENFORCE and the observed return status. If a Falco failed-open event is absent, record that gap rather than infer the operation did not occur. Confirm Coroot demo service health independently if desired; this does not constitute application causation.
 
-Status: Falco delivery verified; combined timeline and actual notification timing pending.
+## Observed results (2026-12-07)
+
+| Phase | UTC | Control exit | Protected exit | NPOST | NENFORCE | NMONITOR |
+|---|---|---:|---:|---:|---:|---:|
+| Monitor | 12:28:54 | 0 | 0 | 1 | 0 | 1 |
+| Enforce | 12:30:58 | 0 | 1 (Permission denied) | 2 | 1 | 1 |
+| Rollback | after enforce | not repeated | 0 | policy deleted | — | — |
+
+The operator confirmed actual notification delivery: Firing at 12:29 UTC (displayed to minute precision, A=1), Resolved at 12:34 UTC (A=0). This proves receipt and resolution for the configured Falco-derived rule. Exact delay in seconds is not available. The source-specific timeline for the denied and rollback reads has not been provided; do not infer that Falco observed either from the notification alone. No recipients, private links or internal identifiers published.
+
+Status: detection notification and resolution, selective enforcement and rollback verified. Event-by-event cross-source correlation remains to be confirmed.
