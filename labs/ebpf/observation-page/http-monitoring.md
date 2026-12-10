@@ -86,6 +86,6 @@ Check with `sudo logrotate -d /etc/logrotate.d/ebpf-public-http`. Schedule regul
 
 ## Interpretation
 
-The dashboard presents origin request count, HTTP status, mean and p95 origin request time, and response body bytes in rolling five-minute windows. Cloudflare may serve cached responses or block requests before the origin, so this is not comprehensive Internet traffic. Local validation contributes to the counts. HTTP errors alone do not establish malicious behavior. No exploit traffic is required. Deployment and controlled rotation verification are pending.
+The dashboard presents origin request count, HTTP status, mean and p95 origin request time, and response body bytes in rolling five-minute windows. Cloudflare may serve cached responses or block requests before the origin, so this is not comprehensive Internet traffic. Local validation contributes to the counts. HTTP errors alone do not establish malicious behavior. No exploit traffic is required. Functional deployment verified on 2026-12-10: the operator confirmed the dashboard reflects requests to the static resource, including HTTP 404 responses. Exact request counts, latency values and controlled rotation verification have not been recorded; rotation/restart acceptance remains pending.
 
 References: [NGINX log reopening](https://nginx.org/en/docs/control.html#logs), [Loki metric queries](https://grafana.com/docs/loki/latest/query/metric_queries/).
