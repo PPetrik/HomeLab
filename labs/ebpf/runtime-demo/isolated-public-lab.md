@@ -50,3 +50,7 @@ The operator imported both private dashboards and confirmed the synthetic sensor
 ## Private synthetic application baseline
 
 The operator deployed the private browser demo and confirmed both buttons produced events in Grafana. The private app metrics network was added; six Prometheus jobs including `runtime-demo` returned `up=1`. Both operations returned `allowed`; single measured durations were 2.245 ms (control) and 2.380 ms (protected), not a comparative benchmark. Grafana Explore displayed the application metrics. The application outcome dashboard was added; its import and controlled policy correlation on the separate host remain pending. No application was published through the tunnel.
+
+## Private browser policy experiment (2026-12-10)
+
+Kernel BPF_KPROBE_OVERRIDE and FUNCTION_ERROR_INJECTION enabled. At 02:29:45 UTC, the operator loaded the existing synthetic policy in monitor mode: both control and protected HTTP requests returned 200, observed durations 2.210 and 2.184 ms, respectively. Tetragon reported NPOST=1, NENFORCE=0, NMONITOR=1. The operator subsequently confirmed the application outcome dashboard displayed HTTP 403 and Loki contained a Falco event with result=EACCES during enforcement. This validates the observable denied operation in the dedicated synthetic workload, not general filesystem protection or exploitation of a vulnerability. Exact enforcement counter, control response during enforcement and rollback response were not supplied; rollback acceptance still requires confirmation. The interactive demonstration stays private.
