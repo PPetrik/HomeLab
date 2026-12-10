@@ -32,3 +32,7 @@ References: [Cloudflare Tunnel firewall requirements](https://developers.cloudfl
 ## Passive sensor bring-up
 
 The operator deployed the existing Tetragon 1.8.0 and Falco 0.45.2 Compose templates. Tetragon displayed both execution and successful exit of the harmless marker `HomeLab-eBPF-observation`. The operator reported success; the event trace also showed the Falco log-filter command exiting successfully, although the actual Falco alert line and resource statistics were not included. Direct validation of the Falco alert, image digests and resource usage remain to be recorded. No enforcement policy was applied or public application deployed.
+
+## Local log pipeline validation
+
+Docker Engine 29.1.3 and Compose 2.40.3 (Ubuntu package) confirmed. Loki and Alloy deployed on the internal `ebpf-logs` network without published ports. Loki readiness returned `ready`; a LogQL query matched two synthetic validation lines at 01:24:37 and 01:25:23 UTC on 2026-12-10. Single Docker stats sample: Tetragon 123 MiB/0.00% CPU, Falco 47.21 MiB/0.52%, Loki 48.73 MiB/1.12%, Alloy 37.33 MiB/0.52%. Total 256.27 MiB container memory in this sample (not a controlled benchmark). All four containers were running; no published ports. Sensor file export, rotation, and sanitized event ingestion still require validation.
