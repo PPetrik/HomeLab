@@ -1,0 +1,10 @@
+services:
+  prometheus:
+    networks:
+      - metrics
+      - logs
+      - app_metrics
+networks:
+  app_metrics:
+    name: ebpf-demo-metrics
+    external: true
