@@ -1,0 +1,256 @@
+{
+  "id": null,
+  "uid": "isolated-public-http",
+  "title": "Isolated eBPF — Public HTTP observation",
+  "tags": [
+    "ebpf",
+    "homelab",
+    "http"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Requests per 5 minutes",
+      "description": "Requests reaching Nginx, including local validation; not all Cloudflare requests.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "homelab-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({source=\"public-http\"}[5m]))",
+          "legendFormat": "Requests per 5 minutes",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "homelab-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Responses by HTTP status (5m)",
+      "description": "Origin response status, not an attack classification.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "homelab-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (count_over_time({source=\"public-http\"} | json status=\"status\" | __error__=\"\" [5m]))",
+          "legendFormat": "HTTP {{status}}",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "homelab-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Mean request time (5m)",
+      "description": "Nginx processing duration, not client or edge latency.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "homelab-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg_over_time({source=\"public-http\"} | json duration_seconds=\"duration_seconds\" | unwrap duration_seconds | __error__=\"\" [5m]) by (source)",
+          "legendFormat": "Mean request time (5m)",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "homelab-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "P95 request time (5m)",
+      "description": "Small sample sizes make percentiles unstable.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "homelab-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "quantile_over_time(0.95, {source=\"public-http\"} | json duration_seconds=\"duration_seconds\" | unwrap duration_seconds | __error__=\"\" [5m]) by (source)",
+          "legendFormat": "P95 request time (5m)",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "homelab-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Response body bytes (5m)",
+      "description": "Response body bytes at origin; excludes headers.",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "homelab-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(sum_over_time({source=\"public-http\"} | json bytes=\"bytes\" | unwrap bytes | __error__=\"\" [5m]))",
+          "legendFormat": "Response body bytes (5m)",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "homelab-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  }
+}

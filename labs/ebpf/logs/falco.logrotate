@@ -1,0 +1,9 @@
+/var/lib/ebpf-lab/events/falco/falco.jsonl {
+    size 10M
+    rotate 3
+    missingok
+    notifempty
+    nocompress
+    create 0600 root root
+    su root root
+}

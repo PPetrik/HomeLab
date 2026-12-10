@@ -1,0 +1,36 @@
+services:
+  falco:
+    environment:
+      FALCO_CGROUP_MEM_PATH: /sys/fs/cgroup/memory.current
+    command:
+      - falco
+      - -o
+      - engine.kind=modern_ebpf
+      - -o
+      - metrics.enabled=true
+      - -o
+      - metrics.interval=30s
+      - -o
+      - metrics.output_rule=false
+      - -o
+      - webserver.enabled=true
+      - -o
+      - webserver.listen_port=8765
+      - -o
+      - webserver.prometheus_metrics_enabled=true
+      - -o
+      - json_output=true
+      - -o
+      - file_output.enabled=true
+      - -o
+      - file_output.keep_alive=false
+      - -o
+      - file_output.filename=/events/falco.jsonl
+    volumes:
+      - /var/lib/ebpf-lab/events/falco:/events
+    networks:
+      - metrics
+networks:
+  metrics:
+    name: ebpf-metrics
+    external: true

@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 30s
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+  - job_name: tetragon
+    static_configs:
+      - targets: ['tetragon:2112']
+  - job_name: falco
+    static_configs:
+      - targets: ['falco:8765']
+  - job_name: loki
+    static_configs:
+      - targets: ['ebpf-loki:3100']
+  - job_name: alloy
+    static_configs:
+      - targets: ['ebpf-alloy:12345']
+  - job_name: runtime-demo
+    static_configs:
+      - targets: ['backend:8080']

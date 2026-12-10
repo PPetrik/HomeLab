@@ -1,0 +1,9 @@
+services:
+  tetragon:
+    command: ["--metrics-server=:2112"]
+    networks:
+      - metrics
+networks:
+  metrics:
+    name: ebpf-metrics
+    external: true

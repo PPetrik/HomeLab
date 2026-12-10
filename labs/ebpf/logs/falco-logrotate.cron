@@ -1,0 +1,3 @@
+SHELL=/bin/sh
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+*/15 * * * * root /usr/sbin/logrotate -s /var/lib/ebpf-lab/falco-logrotate.status /etc/ebpf-falco.logrotate

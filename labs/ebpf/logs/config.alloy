@@ -1,0 +1,14 @@
+// Initial end-to-end test: read only the dedicated synthetic file.
+// No Docker socket, host filesystem, or household application logs.
+loki.source.file "validation" {
+  targets = [
+    {"__path__" = "/events/validation.log", "source" = "validation"},
+  ]
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://ebpf-loki:3100/loki/api/v1/push"
+  }
+}

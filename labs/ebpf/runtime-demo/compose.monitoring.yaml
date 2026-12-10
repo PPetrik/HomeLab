@@ -1,0 +1,9 @@
+services:
+  backend:
+    networks:
+      - demo
+      - app_metrics
+networks:
+  app_metrics:
+    name: ebpf-demo-metrics
+    external: true

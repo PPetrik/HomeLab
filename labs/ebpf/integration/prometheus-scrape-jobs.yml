@@ -1,0 +1,9 @@
+# Insert under the existing top-level scrape_configs mapping.
+  - job_name: tetragon
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["tetragon:2112"]
+  - job_name: falco
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["falco:8765"]
