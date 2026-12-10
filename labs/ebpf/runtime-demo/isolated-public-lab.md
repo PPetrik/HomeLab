@@ -54,3 +54,5 @@ The operator deployed the private browser demo and confirmed both buttons produc
 ## Private browser policy experiment (2026-12-10)
 
 Kernel BPF_KPROBE_OVERRIDE and FUNCTION_ERROR_INJECTION enabled. At 02:29:45 UTC, the operator loaded the existing synthetic policy in monitor mode: both control and protected HTTP requests returned 200, observed durations 2.210 and 2.184 ms, respectively. Tetragon reported NPOST=1, NENFORCE=0, NMONITOR=1. The operator subsequently confirmed the application outcome dashboard displayed HTTP 403 and Loki contained a Falco event with result=EACCES during enforcement. This validates the observable denied operation in the dedicated synthetic workload, not general filesystem protection or exploitation of a vulnerability. Exact enforcement counter, control response during enforcement and rollback response were not supplied; rollback acceptance still requires confirmation. The interactive demonstration stays private.
+
+Rollback verified at 02:36:15 UTC: policy list empty and protected operation HTTP 200 (`allowed`, 2.147 ms). No enforcement remains configured. Coroot deployment is next, using a separate private UI and storage.
