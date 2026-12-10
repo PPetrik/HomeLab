@@ -1,7 +1,33 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HomeLab observation page</title>
-<style>body{font:18px system-ui,sans-serif;background:#101827;color:#e8eef7;max-width:680px;margin:15vh auto;padding:1rem}h1{font-size:2rem}p{line-height:1.5;color:#9fb1c9}</style>
-<h1>HomeLab observation page</h1>
-<p>A static page for a runtime observability experiment. No accounts, uploads, or personal data are collected by this page.</p>
-</html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="HomeLab static CMS demo (WordPress-inspired)">
+<title>Field Notes — HomeLab</title>
+<style>
+:root{color-scheme:light;--ink:#242c36;--muted:#687582;--line:#e4e8ec;--accent:#18699c}
+*{box-sizing:border-box}body{margin:0;background:#f1f4f6;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+header{background:#192b3b;color:#fff;padding:32px max(5vw,20px)}
+header h1{margin:0;font:700 34px Georgia,serif}header p{margin:8px 0 0;color:#c7d5df}
+nav{background:#fff;border-bottom:1px solid var(--line);padding:14px max(5vw,20px)}nav a{color:var(--accent);margin-right:24px;text-decoration:none;font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:24px;max-width:1120px;margin:28px auto;padding:0 20px}
+article,aside{background:white;border:1px solid var(--line);border-radius:5px;padding:28px;margin-bottom:20px}h2{font:700 25px Georgia,serif;margin:0 0 10px}
+.meta,small{color:var(--muted);font-size:13px}.label{color:var(--accent);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+aside h3{margin-top:0;font-size:18px}aside ul{padding-left:20px}footer{text-align:center;padding:24px;color:var(--muted);font-size:14px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Field Notes</h1><p>Infrastructure, observability and everyday technology</p></header>
+<nav><a href="#posts">Home</a><a href="#about">About</a></nav>
+<div class="layout">
+<main id="posts">
+<article><div class="label">HomeLab</div><h2>Building a small observability lab</h2><div class="meta">December 10, 2026 · Infrastructure</div><p>A small independent test environment makes it easier to compare system behavior, resource usage and application health.</p></article>
+<article><div class="label">Operations</div><h2>What makes a useful monitoring dashboard?</h2><div class="meta">December 9, 2026 · Monitoring</div><p>Availability, performance and event counts tell different parts of the same story. Clear measurements help us understand what actually happened.</p></article>
+<article><div class="label">Notes</div><h2>Documenting reproducible experiments</h2><div class="meta">December 8, 2026 · Research</div><p>Versioned configurations and carefully scoped tests keep observations useful beyond the day they were collected.</p></article>
+</main>
+<div><aside id="about"><h3>About this site</h3><p>Static CMS-style demonstration inspired by WordPress. PHP and CMS behavior are simulated; no server-side CMS, accounts or database run here.</p></aside><aside><h3>Categories</h3><ul><li>Infrastructure</li><li>Monitoring</li><li>Research</li></ul></aside></div>
+</div>
+<footer>HomeLab · Static demonstration · No personal data collected by this page</footer>
+</body></html>
