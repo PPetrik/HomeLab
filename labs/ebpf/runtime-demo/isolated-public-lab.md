@@ -72,3 +72,7 @@ The page access log confirmed two synthetic GET requests, status 200 (514 bytes)
 ## Public static-page acceptance
 
 The operator reported publication via Cloudflare Tunnel and supplied two origin log entries: GET 200 (514 bytes) at 03:16:50 UTC and GET 304 (0 bytes) at 03:17:03 UTC on 2026-12-10. An independent cloud browser loaded the expected static page successfully over HTTPS. No further endpoints were tested. The public hostname is intentionally omitted from this documentation; the experiment measures benign origin requests, not attacks or all edge traffic. The interactive demo and telemetry remain private by design. Cloudflare route inventory was not independently verified.
+
+## Static CMS-style presentation
+
+The public page was restyled as Field Notes, a clearly labeled static CMS-inspired mock with no dynamic CMS/PHP backend or version claims. The operator verified local HEAD HTTP 200 at 03:40:42 UTC, including `X-Demo-Stack: WordPress/PHP (simulated; static only)` and the existing content security headers. Independent cloud browser verified the updated HTML over HTTPS at approximately 03:48 UTC. The response header was verified at the origin only, not independently at the edge. No new public application functionality or changes to the isolation were introduced by the presentation update.
