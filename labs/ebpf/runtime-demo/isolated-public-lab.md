@@ -5,7 +5,7 @@ The existing HomeLab stays private. A separate Ubuntu 24.04 host in a dedicated 
 ## Network design
 
 - Dedicated physical port or VLAN/bridge with its own L3 subnet, separate from trusted LAN and excluded from LAN-management interface groups. No bridging to household networks.
-- Stateful router input/forward rules default deny for this segment. Permit one trusted administrator's inbound SSH to the lab host (or use a dedicated management path); replies only. Deny lab-initiated access to home LAN, VPN, storage, router management and other internal networks. Apply equivalent IPv6 restrictions or keep IPv6 unconfigured in the lab segment. Ensure rules precede generic LAN accepts and FastTrack handling; review existing state and NAT before activation. Do not change global policy blindly.
+- Stateful router input/forward rules default deny for this segment. Permit inbound SSH from explicitly trusted management subnets to the lab host, with matching interface restrictions; replies only. Deny lab-initiated access to home LAN, VPN, storage, router management and other internal networks. Apply equivalent IPv6 restrictions or keep IPv6 unconfigured in the lab segment. Ensure rules precede generic LAN accepts and FastTrack handling; review existing state and NAT before activation. Do not change global policy blindly.
 - Permit lab outbound DNS to chosen resolver, NTP to chosen time source, and necessary Cloudflare Tunnel connectivity on TCP/UDP 7844 per official destinations. Allow software updates/downloads only during designated maintenance or via an explicitly controlled egress policy. Deny all other outbound connections. No port forwarding, UPnP, or inbound WAN rule for the lab.
 - Run a dedicated Cloudflare Tunnel connector on the lab host. Publish only the passive public HTTP frontend on a separate hostname; use a loopback-bound origin or private Docker network rather than a WAN listener. No private-network routes or tunnels to HomeLab; protect the tunnel credential locally and do not commit it.
 - Keep the application's policy controls, synthetic enforcement UI and metrics private, with authenticated management. Store observations locally and export reviewed aggregate results manually; do not grant the lab access to home backup or telemetry endpoints.
@@ -20,4 +20,11 @@ The existing HomeLab stays private. A separate Ubuntu 24.04 host in a dedicated 
 
 References: [Cloudflare Tunnel firewall requirements](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/tunnel-with-firewall/), [RouterOS firewall filter](https://help.mikrotik.com/docs/spaces/ROS/pages/48660608/Filter), [Docker firewall considerations](https://docs.docker.com/engine/network/packet-filtering-firewalls/).
 
-Status: design only. Exact RouterOS rules require current sanitized interface/bridge, route, IPv4/IPv6 firewall and NAT inventory. No public exposure is assumed or authorized by this document.
+## Initial validation (2026-12-10)
+
+- Dedicated routed physical segment configured; RouterOS separate ingress/egress chains default deny, IPv6 forwarding and router access blocked for the lab. SSH exceptions limited to trusted LAN and VPN interfaces/subnets.
+- Cloudflare Tunnel connector restarted after egress allowlisting TCP/UDP 7844 to documented Cloudflare destinations: readiness HTTP 200, four ready connections. Temporary web egress disabled after installation; DNS and NTP exceptions retained.
+- Ubuntu UFW enabled with default incoming deny and SSH exceptions for trusted management subnets. A single outbound HTTP readiness probe to the existing private Prometheus timed out at approximately 3 seconds; this establishes that particular negative connectivity test, not exhaustive isolation.
+- Separate host: Ubuntu 24.04, x86-64, Intel Core i3-8100 (4 cores), 7.6 GiB RAM (7.0 GiB available), 101 GiB root filesystem free, kernel 6.8.0-155-generic, BTF available, cgroup v2, bpffs and tracefs mounted. BPF, BPF_SYSCALL, BPF_JIT, CGROUP_BPF, PERF_EVENTS, KPROBES, DEBUG_INFO_BTF enabled. Docker installed; no running containers at baseline. Docker version and passive sensor validation pending.
+- No application publication verified. Keep all management and telemetry private. Additional isolation and local telemetry acceptance checks remain pending.
+
