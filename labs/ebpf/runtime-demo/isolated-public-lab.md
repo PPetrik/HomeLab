@@ -36,3 +36,7 @@ The operator deployed the existing Tetragon 1.8.0 and Falco 0.45.2 Compose templ
 ## Local log pipeline validation
 
 Docker Engine 29.1.3 and Compose 2.40.3 (Ubuntu package) confirmed. Loki and Alloy deployed on the internal `ebpf-logs` network without published ports. Loki readiness returned `ready`; a LogQL query matched two synthetic validation lines at 01:24:37 and 01:25:23 UTC on 2026-12-10. Single Docker stats sample: Tetragon 123 MiB/0.00% CPU, Falco 47.21 MiB/0.52%, Loki 48.73 MiB/1.12%, Alloy 37.33 MiB/0.52%. Total 256.27 MiB container memory in this sample (not a controlled benchmark). All four containers were running; no published ports. Sensor file export, rotation, and sanitized event ingestion still require validation.
+
+## Agent event delivery
+
+The operator enabled the event Compose overrides, validated Alloy configuration, configured 15-minute logrotate checks for Falco, and confirmed three sanitized records from one benign marker: Tetragon process_exec and process_exit plus Falco NOTICE. All four containers were running without published ports. The logrotate dry run found the file below the threshold; actual rotation remains unverified. Temporary web egress is deliberately enabled during provisioning, to be disabled before any external application exposure. The separate private monitoring Compose is available in [isolated-monitoring](../isolated-monitoring); deployment/acceptance pending.
