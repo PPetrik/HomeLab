@@ -28,3 +28,7 @@ References: [Cloudflare Tunnel firewall requirements](https://developers.cloudfl
 - Separate host: Ubuntu 24.04, x86-64, Intel Core i3-8100 (4 cores), 7.6 GiB RAM (7.0 GiB available), 101 GiB root filesystem free, kernel 6.8.0-155-generic, BTF available, cgroup v2, bpffs and tracefs mounted. BPF, BPF_SYSCALL, BPF_JIT, CGROUP_BPF, PERF_EVENTS, KPROBES, DEBUG_INFO_BTF enabled. Docker installed; no running containers at baseline. Docker version and passive sensor validation pending.
 - No application publication verified. Keep all management and telemetry private. Additional isolation and local telemetry acceptance checks remain pending.
 
+
+## Passive sensor bring-up
+
+The operator deployed the existing Tetragon 1.8.0 and Falco 0.45.2 Compose templates. Tetragon displayed both execution and successful exit of the harmless marker `HomeLab-eBPF-observation`. The operator reported success; the event trace also showed the Falco log-filter command exiting successfully, although the actual Falco alert line and resource statistics were not included. Direct validation of the Falco alert, image digests and resource usage remain to be recorded. No enforcement policy was applied or public application deployed.
