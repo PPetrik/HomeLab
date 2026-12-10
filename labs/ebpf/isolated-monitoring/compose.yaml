@@ -23,8 +23,7 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD locally}
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_AUTH_ANONYMOUS_ENABLED: "false"
-    ports:
-      - "127.0.0.1:13000:3000"
+    # No published ports; SSH forwarding to the private container address.
     volumes:
       - grafana_data:/var/lib/grafana
       - ./datasources.yaml:/etc/grafana/provisioning/datasources/local.yaml:ro
