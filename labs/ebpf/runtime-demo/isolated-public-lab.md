@@ -60,3 +60,7 @@ Rollback verified at 02:36:15 UTC: policy list empty and protected operation HTT
 ## Coroot verification
 
 Operator confirmed Coroot displayed the frontend/backend dependencies and generated traffic. All five Coroot services running; ClickHouse and Prometheus healthy. One resource snapshot: host 2.0 GiB used, 5.6 GiB available of 7.6 GiB RAM, 95 GiB root filesystem available; Coroot node agent 384.2 MiB, cluster agent 28.58 MiB, UI 61.68 MiB, ClickHouse 154.2 MiB, separate Prometheus 30.43 MiB. This is a point sample, not overhead benchmark. Coroot UI is loopback-only. The independent [static observation page](../observation-page) was prepared for local validation; no public route or exposure confirmed.
+
+## Static page local acceptance
+
+At 03:09:09 UTC on 2026-12-10, the static page returned HTTP 200 at `/` and HTTP 404 at `/nonexistent`. Response security headers were present. Docker listed only loopback publication `127.0.0.1:18083->8080/tcp`; image digest `sha256:f0727776f9401cbf050049551a438f4a5343b007220b14c9432af54a0bb9a849` is pinned in the repository. Access log verification and actual runtime restrictions, negative connectivity, final egress policy, and Cloudflare route review remain pending. The submitted Compose logs came from the Coroot directory rather than the page project; no page log result was inferred. No public route verified.
