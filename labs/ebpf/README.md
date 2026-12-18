@@ -1,7 +1,19 @@
 # eBPF runtime observability lab
 
 ## Objective
-Evaluate three complementary tools on an existing Ubuntu Docker host: Tetragon (process-level runtime observability), Falco (runtime detection), Coroot (application performance and service dependency observability). Start in passive observation mode. The later narrow synthetic enforcement experiment is separately documented and does not modify kernel security settings or existing workloads. Use benign synthetic activity and local service health checks.
+
+Evaluate three complementary tools on an existing Ubuntu Docker host. Tetragon observes processes and can enforce a policy, Falco detects selected events, and Coroot maps application dependencies. Start in passive observation mode. The [selective access experiment](runtime-demo/README.md) temporarily applies a host-wide policy matching one executable path and one file path. Reserve both paths for this test.
+
+## Selective access experiment
+
+During enforcement, all 90 attempts by `reader` to open `protected.txt` failed as intended.
+In the same 90 cycles, `sha256sum` verified that file every time and `reader` successfully
+read `control.txt` every time. All 90 protected reads succeeded after policy removal.
+
+- [Run the three-operation demo](runtime-demo/README.md)
+- [Read the results and limits of the experiment](runtime-demo/results/README.md)
+- Import the [full Grafana dashboard](runtime-demo/grafana-dashboard.json) or the
+  [compact print layout](runtime-demo/grafana-ebpf-print.json).
 
 ## Method
 1. Record kernel version, architecture, kernel BTF availability, cgroup mode, Docker/Compose versions and memory/disk headroom.
@@ -54,7 +66,7 @@ Tetragon was started and the operator observed process execution and exit events
 
 ## Falco detection
 
-The [Compose configuration](falco/compose.yaml) uses the modern eBPF driver with explicitly selected capabilities, no published ports and no enforcement actions. A [local validation rule](falco/homelab.yaml) matches only the benign echo marker and outputs the process name, not raw arguments. Stop Tetragon after recording its observation window, start Falco, execute the same marker, and verify a NOTICE event. Record the image digest, resource consumption and startup status. Falco 0.45.2 started at 16:45:10 UTC with modern eBPF; the benign rule emitted a NOTICE at 16:45:27 UTC. A single Docker stats sample reported 0.82% CPU and 49.85 MiB memory. Image digest: sha256:1562a643953f938e02f47319b5214d93a235f11f646d60e9b8a516fd5a64698e. These are point samples, not comparative benchmark results.
+The [Compose configuration](falco/compose.yaml) uses the modern eBPF driver with explicitly selected capabilities, no published ports and no enforcement actions. The [local rules](falco/homelab.yaml) report the process name for a benign echo marker and the result of `openat` for the synthetic reader opening the protected file. For the standalone Falco observation, stop Tetragon after its observation window, start Falco, execute the same marker and verify a NOTICE event. Keep both agents running for the selective access experiment. Record the image digest, resource consumption and startup status. Falco 0.45.2 started at 16:45:10 UTC with modern eBPF; the benign rule emitted a NOTICE at 16:45:27 UTC. A single Docker stats sample reported 0.82% CPU and 49.85 MiB memory. Image digest: sha256:1562a643953f938e02f47319b5214d93a235f11f646d60e9b8a516fd5a64698e. These are point samples, not comparative benchmark results.
 
 ## Coroot
 
@@ -62,12 +74,8 @@ Deploy a dedicated Community Edition stack with its own Prometheus and ClickHous
 
 ## Integrated operation and experiments
 
-See the [integration roadmap](integration-roadmap.md), [log pipeline monitoring](integration/log-pipeline-monitoring.md), [synthetic application results](demo/results), [CPU profiling](demo/profiling.md), and [scoped runtime enforcement](demo/enforcement.md). The operator confirmed scoped monitor/enforce/rollback and CPU profile visibility. Full notification-delivery timing, repeated controlled measurements, and restart/recovery acceptance remain outstanding. The combined Falco/Tetragon event pipeline is undergoing validation.
-
-## Selective access demonstration
-
-The [three-operation demo](runtime-demo/README.md) adds a second executable that verifies the digest of the same test file. It includes two traffic clients, a dedicated short-retention Prometheus, an importable Grafana dashboard and an attended monitor/enforce/rollback runner. Its expected outcomes are separate from the historical observations below.
+See the [integration roadmap](integration-roadmap.md), [log pipeline monitoring](integration/log-pipeline-monitoring.md), [synthetic application results](demo/results), [CPU profiling](demo/profiling.md), and [scoped runtime enforcement](demo/enforcement.md). The three-operation run confirmed that both Tetragon and Falco events reached Loki during the test. Full notification-delivery timing, repeated controlled measurements, and restart/recovery acceptance remain outstanding.
 
 ## Separate-host validation — 2026-12-10
 
-The integrated stack was deployed on a separate fresh Ubuntu 24.04 host. See [isolated deployment and evidence](runtime-demo/isolated-public-lab.md), [private application demonstration](runtime-demo/README.md), and [passive public HTTP observation](observation-page/http-monitoring.md). The operator confirmed the private runtime outcome charts, sanitized sensor events, Coroot dependencies and Nginx profiling under local activity, and the separate HTTP dashboard (including 404 responses). This is a functional milestone, not a completed quantitative benchmark or exhaustive security assessment. Controlled log rotation and full reboot recovery validation remain open.
+The integrated stack was deployed on a separate fresh Ubuntu 24.04 host. See [isolated deployment and evidence for the earlier two-operation demo](runtime-demo/isolated-public-lab.md) and [passive public HTTP observation](observation-page/http-monitoring.md). The operator confirmed the private runtime outcome charts, sanitized sensor events, Coroot dependencies and Nginx profiling under local activity, and the separate HTTP dashboard (including 404 responses). This is a functional milestone, not a completed quantitative benchmark or exhaustive security assessment. Controlled log rotation and full reboot recovery validation remain open.

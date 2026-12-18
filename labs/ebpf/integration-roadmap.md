@@ -2,6 +2,14 @@
 
 The existing lab demonstrated passive execution observation (Tetragon), rule-based detection (Falco), and application/dependency visibility (Coroot). It is not yet a complete operational monitoring system.
 
+## Selective access validation
+
+The [three-operation run](runtime-demo/results/README.md) covered the detection and
+enforcement checks in priority 1 below. It paired Tetragon action counters with Falco
+`openat` results and client responses, including two controls and recovery after policy
+removal. Both event sources reached Loki. Notification delivery and resolution, event
+loss during rotation, performance comparisons and recovery after a reboot remain open.
+
 ## Target architecture
 
 - Tetragon and Falco: local event sources; bounded retention, private access and safe event selection.

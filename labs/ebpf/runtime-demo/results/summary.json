@@ -1,0 +1,71 @@
+{
+  "tested_commit": "1a16da8b9fb0b7adf5297bcf7c175dbfbabe8b89",
+  "complete": true,
+  "duration_seconds": 547.149,
+  "http_status_groups": [
+    {
+      "phase": "baseline",
+      "cycles": 1,
+      "control": 200,
+      "protected": 200,
+      "verify": 200
+    },
+    {
+      "phase": "monitor",
+      "cycles": 90,
+      "control": 200,
+      "protected": 200,
+      "verify": 200
+    },
+    {
+      "phase": "enforce",
+      "cycles": 90,
+      "control": 200,
+      "protected": 403,
+      "verify": 200
+    },
+    {
+      "phase": "rollback",
+      "cycles": 90,
+      "control": 200,
+      "protected": 200,
+      "verify": 200
+    }
+  ],
+  "measured": {
+    "phases": [
+      "monitor",
+      "enforce",
+      "rollback"
+    ],
+    "cycles": 270,
+    "requests": 810,
+    "by_status": {
+      "200": 720,
+      "403": 90,
+      "500": 0
+    }
+  },
+  "tetragon_counter_snapshots": {
+    "monitor": {
+      "monitor_override": 90,
+      "override": 0
+    },
+    "enforce": {
+      "monitor_override": 90,
+      "override": 90
+    }
+  },
+  "loki_checks": {
+    "monitor_logs_2m": {
+      "tetragon": 59,
+      "falco_success": 59
+    },
+    "falco_denied_2m": 59,
+    "falco_recovery_2m": 59
+  },
+  "post_run": {
+    "active_tracing_policies": 0,
+    "owner_file_present": false
+  }
+}
