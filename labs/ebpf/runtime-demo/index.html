@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HomeLab · Перевірка доступу до файлів</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f6;color:#102e42;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:clamp(20px,4vw,56px) 24px}
+header,.intro{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #b8ccd1;padding-bottom:15px;margin-bottom:26px;color:#415b6c}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;color:#006b71;font-size:19px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(27px,3.5vw,40px);letter-spacing:-.035em;line-height:1.15}
+h2{font-size:21px;margin:14px 0 10px}
+p{margin-top:9px;color:#415b6c}
+button{font:inherit;font-weight:600;cursor:pointer;padding:10px 16px;border:0;border-radius:7px;background:#006b71;color:white}
+button:hover{background:#004e53}
+button:focus-visible{outline:3px solid #147dc7;outline-offset:3px}
+button:disabled{opacity:.6;cursor:wait}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0 16px}
+article{display:flex;flex-direction:column;background:#fff;border:1px solid #c8d7dc;padding:21px;border-radius:12px}
+label{font-weight:650;color:#006b71;font-size:14px}
+code{font:15px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+output{border-top:1px solid #d8e3e6;padding-top:16px;margin:20px 0;display:block;min-height:134px;flex-grow:1}
+strong{display:block;font-size:23px}
+[data-result=allowed]{color:#006b62}
+[data-result=denied]{color:#aa3c12}
+[data-result=error]{color:#961d37}
+small,time{display:block;font-size:14px;color:#415b6c;margin-top:5px}
+article button{background:#e7f2f3;color:#005c62}
+article button:hover{background:#d3eaec}
+#checksum{background:#fff;padding:14px 20px;border-left:4px solid #006b71;margin-bottom:18px}
+#checksum code{display:block;margin-top:4px}
+@media(max-width:960px){section{grid-template-columns:1fr}output{min-height:0}}
+</style>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 14H9L13 6H21M9 14L13 22H21"/><circle cx="23" cy="6" r="3"/><circle cx="23" cy="22" r="3"/><circle cx="4" cy="14" r="3"/>
+      </svg>
+      HomeLab
+    </div>
+    <span>Linux · eBPF · Tetragon</span>
+  </header>
+  <div class="intro">
+    <div>
+      <h1>Перевірка доступу до файлів</h1>
+      <p>Чи зможе одна програма обчислити хеш файла, якщо інша не може його прочитати?</p>
+    </div>
+    <button id="all">Виконати всі три</button>
+  </div>
+  <section aria-label="Тестові операції">
+    <article id="control">
+      <label for="run-control">01 · Контроль</label>
+      <h2>Читання іншого файла</h2>
+      <code>reader control.txt</code>
+      <output aria-live="polite">Ще не перевіряли</output>
+      <button id="run-control">Прочитати control.txt</button>
+    </article>
+    <article id="protected">
+      <label for="run-protected">02 · Перевірка правила</label>
+      <h2>Читання документа</h2>
+      <code>reader protected.txt</code>
+      <output aria-live="polite">Ще не перевіряли</output>
+      <button id="run-protected">Прочитати protected.txt</button>
+    </article>
+    <article id="verify">
+      <label for="run-verify">03 · Перевірка цілісності</label>
+      <h2>Хеш того ж документа</h2>
+      <code>sha256sum protected.txt</code>
+      <output aria-live="polite">Ще не перевіряли</output>
+      <button id="run-verify">Перевірити SHA-256</button>
+    </article>
+  </section>
+  <div id="checksum" hidden>SHA-256 файла protected.txt<code></code></div>
+  <small>Показано останню відповідь для кожної операції. Час у UTC фіксує браузер. Тривалість вимірює сервер.</small>
+  <small>Усі файли тестові. Кнопки виконують запити до сервісу. Режим політики Tetragon змінюється окремо.</small>
+</main>
+<script>
+const cards = [...document.querySelectorAll('article')];
+const checksum = document.querySelector('#checksum');
+async function run(card) {
+  const out = card.querySelector('output');
+  const verify = card.id === 'verify';
+  if (verify) checksum.hidden = true;
+  out.textContent = 'Виконуємо запит…';
+  const code = document.createElement('strong');
+  const detail = document.createElement('span');
+  const timing = document.createElement('small');
+  try {
+    const response = await fetch('/api/' + card.id, {cache:'no-store', signal:AbortSignal.timeout(8000)});
+    code.textContent = 'HTTP ' + response.status;
+    const data = await response.json();
+    code.dataset.result = data.status;
+    if (response.ok && data.status === 'allowed') {
+      detail.textContent = verify ? 'Хеш збігається з еталоном' : 'Файл прочитано';
+      if (verify) {
+        checksum.querySelector('code').textContent = data.sha256;
+        checksum.hidden = false;
+      }
+    } else if (response.status === 403 && data.status === 'denied') {
+      detail.textContent = 'У доступі відмовлено';
+    } else {
+      detail.textContent = data.message === 'SHA-256 mismatch' ? 'Хеш змінився' : 'Помилка виконання';
+    }
+    timing.textContent = 'Сервер · ' + data.duration_ms.toFixed(3) + ' мс';
+  } catch {
+    code.dataset.result = 'error';
+    if (!code.textContent) code.textContent = 'Немає відповіді';
+    detail.textContent = 'Не вдалося отримати результат';
+  }
+  const stamp = document.createElement('time');
+  stamp.dateTime = new Date().toISOString();
+  stamp.textContent = stamp.dateTime.replace('T',' ').replace('Z',' UTC');
+  out.replaceChildren(code, detail, timing, stamp);
+}
+async function test(selected) {
+  const buttons = document.querySelectorAll('button');
+  buttons.forEach(button => button.disabled = true);
+  try {
+    await Promise.all(selected.map(run));
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+cards.forEach(card => card.querySelector('button').onclick = () => test([card]));
+document.querySelector('#all').onclick = () => test(cards);
+</script>
+</html>

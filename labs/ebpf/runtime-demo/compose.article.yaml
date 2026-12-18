@@ -1,0 +1,54 @@
+# Overlay for the first lab. No changes to existing services or their storage.
+x-client: &client
+  image: homelab/runtime-demo-backend:2
+  pull_policy: never
+  depends_on: [frontend]
+  command: ["sleep", "infinity"]
+  networks: [demo]
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 64m
+  pids_limit: 12
+  restart: "no"
+
+services:
+  backend:
+    networks:
+      demo: {}
+      measurements:
+        aliases: [article-backend]
+
+  # Separate client identities for the Coroot service map. Idle until requested.
+  preview-client: *client
+  verify-client: *client
+
+  article-prometheus:
+    image: prom/prometheus:v3.13.7
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=6h
+      - --storage.tsdb.retention.size=128MB
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - measurements:/prometheus
+    networks: [measurements, grafana]
+    restart: "no"
+    mem_limit: 384m
+    cpus: 0.5
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  measurements:
+    internal: true
+  grafana:
+    external: true
+    name: ebpf-logs
+
+volumes:
+  measurements: {}

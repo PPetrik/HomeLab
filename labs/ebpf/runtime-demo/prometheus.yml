@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 3s
+
+scrape_configs:
+  - job_name: runtime-demo
+    static_configs:
+      - targets: ["article-backend:8080"]

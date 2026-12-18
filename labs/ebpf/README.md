@@ -64,6 +64,10 @@ Deploy a dedicated Community Edition stack with its own Prometheus and ClickHous
 
 See the [integration roadmap](integration-roadmap.md), [log pipeline monitoring](integration/log-pipeline-monitoring.md), [synthetic application results](demo/results), [CPU profiling](demo/profiling.md), and [scoped runtime enforcement](demo/enforcement.md). The operator confirmed scoped monitor/enforce/rollback and CPU profile visibility. Full notification-delivery timing, repeated controlled measurements, and restart/recovery acceptance remain outstanding. The combined Falco/Tetragon event pipeline is undergoing validation.
 
+## Selective access demonstration
+
+The [three-operation demo](runtime-demo/README.md) adds a second executable that verifies the digest of the same test file. It includes two traffic clients, a dedicated short-retention Prometheus, an importable Grafana dashboard and an attended monitor/enforce/rollback runner. Its expected outcomes are separate from the historical observations below.
+
 ## Separate-host validation — 2026-12-10
 
 The integrated stack was deployed on a separate fresh Ubuntu 24.04 host. See [isolated deployment and evidence](runtime-demo/isolated-public-lab.md), [private application demonstration](runtime-demo/README.md), and [passive public HTTP observation](observation-page/http-monitoring.md). The operator confirmed the private runtime outcome charts, sanitized sensor events, Coroot dependencies and Nginx profiling under local activity, and the separate HTTP dashboard (including 404 responses). This is a functional milestone, not a completed quantitative benchmark or exhaustive security assessment. Controlled log rotation and full reboot recovery validation remain open.
